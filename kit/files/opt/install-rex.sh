@@ -13,9 +13,16 @@ if [ -x "$bin" ] && [ "${REX_KIT_FORCE:-0}" != "1" ]; then
 fi
 
 mkdir -p "$HOME/.local/bin"
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
 echo "$tag installing rex ($channel) into $HOME/.local/bin" >&2
-curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 2 \
-  https://pkgs.superlogical.com/rex/install.sh \
-  | sh -s -- --tarball --user --channel "$channel"
+# Download first, then run: a failed curl must fail the script (no pipefail in sh).
+if ! curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 2 \
+    -o "$tmp" https://pkgs.superlogical.com/rex/install.sh; then
+  echo "$tag could not download the Rex installer (network/proxy not ready?)" >&2
+  exit 1
+fi
+sh "$tmp" --tarball --user --channel "$channel"
 
 "$bin" -v >&2
