@@ -62,17 +62,20 @@ taken (or `sbx rm` the old sandbox first).
 
 ### `rexsbx`: one command per folder
 
-[`host/rexsbx.zsh`](host/rexsbx.zsh) wraps the steps above. Source it from
-`~/.zshrc`:
+[`host/rexsbx`](host/rexsbx) is a standalone script that wraps the steps above.
+No clone needed. Install it once:
 
 ```bash
-source ~/repos/rex-sandbox-kit/host/rexsbx.zsh
+curl -fsSL https://raw.githubusercontent.com/dirien/rex-sandbox-kit/main/host/rexsbx \
+  -o ~/.local/bin/rexsbx && chmod +x ~/.local/bin/rexsbx
+```
 
+```bash
 rexsbx                            # current folder, sandbox "rex-<folder>"
 rexsbx ~/repos/docs               # a specific folder
 rexsbx ~/repos/docs docs-agent    # custom name
 REX_AGENT=claude rexsbx .         # run on the claude workload instead of shell
-REX_KIT=~/repos/rex-sandbox-kit/kit rexsbx .   # use a local kit checkout
+REX_KIT=./kit rexsbx .            # use a local kit checkout instead of the published one
 ```
 
 It creates the sandbox once with that folder as its workspace, registers or
@@ -85,7 +88,7 @@ rex-sandbox-kit/
 ├── kit/rex.yaml                  # kit-spec v3 mixin descriptor
 ├── kit/rex.dockerfile            # overlay: /opt/rex-sandbox-kit/install-rex.sh
 ├── kit/files/opt/install-rex.sh  # idempotent Rex install into ~/.local/bin
-├── host/rexsbx.zsh               # host helper: folder -> sandbox -> Rex host
+├── host/rexsbx                   # host helper: folder -> sandbox -> Rex host
 ├── scripts/push-kit.sh           # publish the kit to GHCR (multi-arch, buildx)
 └── Makefile                      # validate / build-kit / publish-kit / run-kit
 ```
