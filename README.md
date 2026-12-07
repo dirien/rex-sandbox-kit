@@ -81,6 +81,24 @@ REX_KIT=./kit rexsbx .            # use a local kit checkout instead of the publ
 It creates the sandbox once with that folder as its workspace, registers or
 repoints the Rex host, and checks the connection.
 
+### From inside Rex (Lua)
+
+[`host/rex/sbx.lua`](host/rex/sbx.lua) is a Rex config module that adds a
+command-palette action, **Sandbox: open folder as Rex host**. It asks for a
+folder, creates the sandbox with the kit, registers the `ssh://<name>.sbx` host
+and starts a Rex session on it, all in the background.
+
+```bash
+mkdir -p ~/.config/rex
+curl -fsSL https://raw.githubusercontent.com/dirien/rex-sandbox-kit/main/host/rex/sbx.lua \
+  -o ~/.config/rex/sbx.lua
+echo 'require("sbx")' >> ~/.config/rex/init.lua
+```
+
+Progress goes to `$TMPDIR/rex-sbx-<name>.log`. If Rex was launched from the
+GUI and can't find `sbx`, set `SBX = { bin = "/path/to/sbx", rex = "/path/to/rex" }`
+before the `require`. Untested against the real app so far.
+
 ## Layout
 
 ```
@@ -88,6 +106,7 @@ rex-sandbox-kit/
 ├── kit/rex.yaml                  # kit-spec v3 mixin descriptor
 ├── kit/rex.dockerfile            # overlay: /opt/rex-sandbox-kit/install-rex.sh
 ├── kit/files/opt/install-rex.sh  # idempotent Rex install into ~/.local/bin
+├── host/rex/sbx.lua              # Rex config module: palette action
 ├── host/rexsbx                   # host helper: folder -> sandbox -> Rex host
 ├── scripts/push-kit.sh           # publish the kit to GHCR (multi-arch, buildx)
 └── Makefile                      # validate / build-kit / publish-kit / run-kit
