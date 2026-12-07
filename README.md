@@ -40,12 +40,18 @@ The kit is a kit-spec v3 mixin, so it layers onto any workload: the plain
 # A sandbox for the current folder, with the published kit
 sbx create --name rex-docs --kit ghcr.io/dirien/rex-kit:latest shell .
 
-# Register it in Rex (Rex autostarts its server on first connect)
+```
+
+Then in the Rex app, add a host with the endpoint `ssh://rex-docs.sbx` and open
+it. Rex autostarts its server on the sandbox over SSH on first connect. You only
+need the Rex app on your machine, not the `rex` CLI.
+
+If you do have the CLI, you can register the host from a terminal instead:
+
+```bash
 rex hosts add rex-docs ssh://rex-docs.sbx
 rex -S rex-docs new
 ```
-
-Then open `ssh://rex-docs.sbx` in the Rex app.
 
 Other kit sources work the same way:
 
@@ -60,9 +66,9 @@ sbx create --name rex-docs --kit ./rex-sandbox-kit/kit shell .   # or: make run-
 A kit can only be added when a sandbox is created, so pick a name that isn't
 taken (or `sbx rm` the old sandbox first).
 
-### `rexsbx`: one command per folder
+### `rexsbx`: one command per folder (needs the `rex` CLI)
 
-[`host/rexsbx`](host/rexsbx) is a standalone script that wraps the steps above.
+[`host/rexsbx`](host/rexsbx) is a standalone script that wraps the steps above, including the CLI ones.
 No clone needed. Install it once:
 
 ```bash
@@ -81,24 +87,6 @@ REX_KIT=./kit rexsbx .            # use a local kit checkout instead of the publ
 It creates the sandbox once with that folder as its workspace, registers or
 repoints the Rex host, and checks the connection.
 
-### From inside Rex (Lua)
-
-[`host/rex/sbx.lua`](host/rex/sbx.lua) is a Rex config module that adds a
-command-palette action, **Sandbox: open folder as Rex host**. It asks for a
-folder, creates the sandbox with the kit, registers the `ssh://<name>.sbx` host
-and starts a Rex session on it, all in the background.
-
-```bash
-mkdir -p ~/.config/rex
-curl -fsSL https://raw.githubusercontent.com/dirien/rex-sandbox-kit/main/host/rex/sbx.lua \
-  -o ~/.config/rex/sbx.lua
-echo 'require("sbx")' >> ~/.config/rex/init.lua
-```
-
-Progress goes to `$TMPDIR/rex-sbx-<name>.log`. If Rex was launched from the
-GUI and can't find `sbx`, set `SBX = { bin = "/path/to/sbx", rex = "/path/to/rex" }`
-before the `require`. Untested against the real app so far.
-
 ## Layout
 
 ```
@@ -106,7 +94,6 @@ rex-sandbox-kit/
 ├── kit/rex.yaml                  # kit-spec v3 mixin descriptor
 ├── kit/rex.dockerfile            # overlay: /opt/rex-sandbox-kit/install-rex.sh
 ├── kit/files/opt/install-rex.sh  # idempotent Rex install into ~/.local/bin
-├── host/rex/sbx.lua              # Rex config module: palette action
 ├── host/rexsbx                   # host helper: folder -> sandbox -> Rex host
 ├── scripts/push-kit.sh           # publish the kit to GHCR (multi-arch, buildx)
 └── Makefile                      # validate / build-kit / publish-kit / run-kit
