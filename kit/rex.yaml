@@ -1,0 +1,83 @@
+# syntax=docker/sandbox-kit:3
+# rex-sandbox-kit: a kit-spec v3 mixin that makes any sandbox a Rex host.
+# Rex autostarts its personal server on the first SSH connection, so with
+# `sbx setup ssh` on the host, `ssh://<sandbox>.sbx` in Rex just works.
+schemaVersion: "3"
+kind: mixin
+displayName: Rex server
+description: >-
+  Installs the Rex CLI (Superlogical) into ~/.local/bin at create time, so a Rex
+  client on the host can open ssh://<sandbox>.sbx and Rex autostarts its personal
+  server inside the sandbox. Keeps the sandbox running between attaches so Rex
+  sessions survive. Layer it onto any workload (shell, claude, ...).
+author: "Engin Diri"
+sourceUrl: https://github.com/dirien/rex-sandbox-kit
+licenses: [MIT]
+version: "0.1.0"
+
+args:
+  channel:
+    default: "stable"
+    enum: ["stable", "preview", "snapshot"]
+    description: Rex release channel installed at create time
+    env: REX_KIT_CHANNEL
+
+capabilities:
+  # Rex is installed from Superlogical's release server at create time (and
+  # re-checked on start). Nothing is needed at runtime: the Rex client reaches
+  # the sandbox through the sbx SSH gateway, not the network.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow: &allow
+          - pkgs.superlogical.com
+          - dl.superlogical.com
+          - blob.superlogical.com
+      runtime:
+        allow: *allow
+
+  # Without this the sandbox stops once nothing is attached, which kills every
+  # Rex session inside it.
+  - type: com.docker.sandbox/long-running@1
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - user: "1000"
+          description: Install the Rex CLI into ~/.local/bin (checksum-verified by the official installer)
+          env: &hookEnv
+            - HTTP_PROXY
+            - HTTPS_PROXY
+            - NO_PROXY
+            - http_proxy
+            - https_proxy
+            - no_proxy
+            - SSL_CERT_FILE
+            - REX_KIT_CHANNEL
+          command:
+            - sh
+            - -c
+            - /opt/rex-sandbox-kit/install-rex.sh
+      startup:
+        # Every boot: reinstall if the binary went missing. Non-fatal.
+        - user: "1000"
+          description: Make sure the Rex CLI is present (idempotent, non-fatal)
+          env: *hookEnv
+          command:
+            - sh
+            - -c
+            - /opt/rex-sandbox-kit/install-rex.sh || true
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config:
+      content: |
+        # Rex
+
+        This sandbox is a Rex host. The user connects from their machine with
+        `ssh://<sandbox>.sbx`, and Rex runs its server here as the agent user
+        (binary in `~/.local/bin/rex`). Terminal sessions you see may be Rex
+        sessions that outlive a single attach.
+
+        - `rex ls` lists sessions on this server; `rex server status` shows it.
+        - Don't stop or restart the Rex server: that ends the user's sessions.

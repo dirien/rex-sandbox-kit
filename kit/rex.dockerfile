@@ -1,0 +1,7 @@
+# syntax=docker/dockerfile:1
+# The overlay this mixin adds: only the installer wrapper. Rex itself is
+# downloaded at create time by the install hook, so the published kit never
+# redistributes the (commercial) Rex binary and always matches the workload's
+# architecture and libc.
+FROM scratch
+COPY --chown=0:0 --chmod=0755 files/opt/install-rex.sh /opt/rex-sandbox-kit/install-rex.sh

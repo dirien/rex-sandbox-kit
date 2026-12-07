@@ -1,0 +1,47 @@
+name: Publish kit
+
+# Publish the kit-spec v3 mixin to GHCR as ghcr.io/<owner>/rex-kit:
+#   * every change to kit/ on main -> :latest
+#   * version tags (v*)             -> :vX.Y.Z (and :latest)
+# The built-in GITHUB_TOKEN can push packages, so no extra secret is needed.
+on:
+  push:
+    branches: [main]
+    paths: [kit/**, scripts/push-kit.sh, .github/workflows/publish-kit.yaml]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "OCI tag to publish"
+        required: false
+        default: "latest"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-kit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # A docker-container builder keeps the kit descriptor annotations the v3
+      # frontend attaches; the default docker driver can drop them.
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push kit
+        env:
+          REGISTRY: ghcr.io/${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag || 'latest' }}" ./scripts/push-kit.sh
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}" ./scripts/push-kit.sh
+          fi
