@@ -24,7 +24,7 @@ args:
   autostart:
     default: "true"
     enum: ["true", "false"]
-    description: Start Claude Code in the first terminal of a Rex session (claude workload only)
+    description: Start Claude Code in new Rex sessions and tabs (claude workload only)
     env: REX_KIT_AUTOSTART
 
 capabilities:

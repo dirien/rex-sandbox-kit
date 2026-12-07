@@ -104,15 +104,14 @@ rex-sandbox-kit/
 | Arg | Default | What |
 |---|---|---|
 | `channel` | `stable` | Rex release channel (`stable`, `preview`, `snapshot`). Override with `--kit-arg channel=preview`. |
-| `autostart` | `true` | Start Claude Code in the first terminal of a Rex session. `--kit-arg autostart=false` gives you a shell. |
+| `autostart` | `true` | Start Claude Code in new Rex sessions and tabs. `--kit-arg autostart=false` gives you a shell. |
 
 ### Rex terminals
 
-On the `claude` workload, a new Rex session opens Claude Code in your workspace,
-like `sbx run` does. Quit Claude and you are in a shell. More tabs and splits in
-the same session are plain shells in the workspace, and the `shell` workload
-always gives you a shell. Rex drops most of the sandbox's environment, so the
-kit's login snippet restores it first.
+On the `claude` workload, every new Rex session or tab opens Claude Code in your
+workspace, like `sbx run` does. Quit Claude and you are in a shell. Splits are
+plain shells, and the `shell` workload always gives you a shell. Rex drops most
+of the sandbox's environment, so the kit's login snippet restores it first.
 
 To force a reinstall inside a sandbox: `REX_KIT_FORCE=1 /opt/rex-sandbox-kit/install-rex.sh`.
 
