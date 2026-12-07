@@ -21,6 +21,11 @@ args:
     enum: ["stable", "preview", "snapshot"]
     description: Rex release channel installed at create time
     env: REX_KIT_CHANNEL
+  autostart:
+    default: "true"
+    enum: ["true", "false"]
+    description: Start Claude Code in the first terminal of a Rex session (claude workload only)
+    env: REX_KIT_AUTOSTART
 
 capabilities:
   # Rex is installed from Superlogical's release server at create time (and

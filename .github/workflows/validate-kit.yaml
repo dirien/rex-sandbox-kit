@@ -35,4 +35,4 @@ jobs:
       - name: Lint the scripts
         run: |
           shellcheck kit/files/opt/install-rex.sh scripts/push-kit.sh
-          shellcheck -s dash kit/files/etc/profile.d/rex-sandbox-kit.sh
+          shellcheck -s dash kit/files/etc/profile.d/zz-rex-sandbox-kit.sh

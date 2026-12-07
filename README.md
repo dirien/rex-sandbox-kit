@@ -38,8 +38,7 @@ The kit is a kit-spec v3 mixin, so it layers onto any workload: the plain
 
 ```bash
 # A sandbox for the current folder, with the published kit
-sbx create --name rex-docs --kit ghcr.io/dirien/rex-kit:latest shell .
-
+sbx create --name rex-docs --kit ghcr.io/dirien/rex-kit:latest claude .
 ```
 
 Then in the Rex app, add a host with the endpoint `ssh://rex-docs.sbx` and open
@@ -94,7 +93,7 @@ rex-sandbox-kit/
 ├── kit/rex.yaml                  # kit-spec v3 mixin descriptor
 ├── kit/rex.dockerfile            # overlay: /opt/rex-sandbox-kit/install-rex.sh
 ├── kit/files/opt/install-rex.sh  # idempotent Rex install into ~/.local/bin
-├── kit/files/etc/profile.d/      # login snippet: cd into the workspace
+├── kit/files/etc/profile.d/      # login snippet: workspace + Claude autostart
 ├── host/rexsbx                   # host helper: folder -> sandbox -> Rex host
 ├── scripts/push-kit.sh           # publish the kit to GHCR (multi-arch, buildx)
 └── Makefile                      # validate / build-kit / publish-kit / run-kit
@@ -105,10 +104,15 @@ rex-sandbox-kit/
 | Arg | Default | What |
 |---|---|---|
 | `channel` | `stable` | Rex release channel (`stable`, `preview`, `snapshot`). Override with `--kit-arg channel=preview`. |
+| `autostart` | `true` | Start Claude Code in the first terminal of a Rex session. `--kit-arg autostart=false` gives you a shell. |
 
-Interactive login shells (including Rex terminals) start in the sandbox
-workspace instead of `~`. It uses `$WORKSPACE_DIR`, else the first host mount,
-and only applies when the shell starts in `~`. Set `REX_KIT_NO_CD=1` to turn it off.
+### Rex terminals
+
+On the `claude` workload, a new Rex session opens Claude Code in your workspace,
+like `sbx run` does. Quit Claude and you are in a shell. More tabs and splits in
+the same session are plain shells in the workspace, and the `shell` workload
+always gives you a shell. Rex drops most of the sandbox's environment, so the
+kit's login snippet restores it first.
 
 To force a reinstall inside a sandbox: `REX_KIT_FORCE=1 /opt/rex-sandbox-kit/install-rex.sh`.
 
