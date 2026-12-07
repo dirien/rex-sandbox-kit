@@ -23,5 +23,16 @@ jobs:
         run: |
           docker buildx build kit -f kit/rex.yaml \
             --platform linux/amd64,linux/arm64 --output type=cacheonly
-      - name: Lint the install script
-        run: shellcheck kit/files/opt/install-rex.sh scripts/push-kit.sh
+      - name: Check that overlay directories stay accessible to the agent user
+        run: |
+          set -euo pipefail
+          docker buildx build kit -f kit/rex.dockerfile --output type=tar,dest=overlay.tar
+          tar tvf overlay.tar
+          if tar tvf overlay.tar | grep '^d' | grep -v '^drwxr-xr-x'; then
+            echo "::error::overlay directories must be 0755, they replace the workload's"
+            exit 1
+          fi
+      - name: Lint the scripts
+        run: |
+          shellcheck kit/files/opt/install-rex.sh scripts/push-kit.sh
+          shellcheck -s dash kit/files/etc/profile.d/rex-sandbox-kit.sh

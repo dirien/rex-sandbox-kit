@@ -54,13 +54,10 @@ capabilities:
             - no_proxy
             - SSL_CERT_FILE
             - REX_KIT_CHANNEL
-          # Non-fatal: at create time the proxy may not resolve yet. The startup
-          # hook below retries on every boot, so a miss here must not abort the
-          # whole sandbox.
           command:
             - sh
             - -c
-            - /opt/rex-sandbox-kit/install-rex.sh || echo "[rex-sandbox-kit] install deferred to first start" >&2
+            - /opt/rex-sandbox-kit/install-rex.sh
       startup:
         # Every boot: reinstall if the binary went missing. Non-fatal.
         - user: "1000"
