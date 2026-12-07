@@ -94,6 +94,7 @@ rex-sandbox-kit/
 ├── kit/rex.yaml                  # kit-spec v3 mixin descriptor
 ├── kit/rex.dockerfile            # overlay: /opt/rex-sandbox-kit/install-rex.sh
 ├── kit/files/opt/install-rex.sh  # idempotent Rex install into ~/.local/bin
+├── kit/files/etc/profile.d/      # login snippet: cd into the workspace
 ├── host/rexsbx                   # host helper: folder -> sandbox -> Rex host
 ├── scripts/push-kit.sh           # publish the kit to GHCR (multi-arch, buildx)
 └── Makefile                      # validate / build-kit / publish-kit / run-kit
@@ -104,6 +105,10 @@ rex-sandbox-kit/
 | Arg | Default | What |
 |---|---|---|
 | `channel` | `stable` | Rex release channel (`stable`, `preview`, `snapshot`). Override with `--kit-arg channel=preview`. |
+
+Interactive login shells (including Rex terminals) start in the sandbox
+workspace instead of `~`. It uses `$WORKSPACE_DIR`, else the first host mount,
+and only applies when the shell starts in `~`. Set `REX_KIT_NO_CD=1` to turn it off.
 
 To force a reinstall inside a sandbox: `REX_KIT_FORCE=1 /opt/rex-sandbox-kit/install-rex.sh`.
 
